@@ -1,0 +1,75 @@
+/**
+ * @name Auto Revert & Cost Automation Script
+ * @description מנהל בקרת מהירות, מבצע חזרה אוטומטית למצב קודם ומחשב עלויות בזמן אמת.
+ */
+
+class AutomationManager {
+    constructor(config = {}) {
+        this.defaultSpeed = config.defaultSpeed || 1.0;
+        this.boostSpeed = config.boostSpeed || 2.5;
+        this.revertTimeout = config.revertTimeout || 5000; // זמן באלפיות השנייה לפני חזרה אוטומטית
+        this.costPerAction = config.costPerAction || 0.50; // עלות לכל הפעלה בשקלים/דולרים
+        
+        this.currentSpeed = this.defaultSpeed;
+        this.totalSpent = 0;
+        this.timer = null;
+    }
+
+    /**
+     * הפעלת מהירות מוגברת עם חיוב אוטומטי ותזמון חזרה
+     */
+    triggerBoost() {
+        // ביטול טיימר קודם אם קיים למניעת התנגשויות
+        if (this.timer) {
+            clearTimeout(this.timer);
+        }
+
+        // שינוי המהירות
+        this.currentSpeed = this.boostSpeed;
+        this.chargeUser(); // חיוב אוטומטי על הפעולה
+
+        console.log(`[Boost Active] המהירות הועלתה ל- ${this.currentSpeed}x. סה"כ נגבה עד כה: ₪${this.totalSpent.toFixed(2)}`);
+
+        // הגדרת Auto Revert
+        this.timer = setTimeout(() => {
+            this.revertToDefault();
+        }, this.revertTimeout);
+    }
+
+    /**
+     * חזרה אוטומטית למהירות הבסיס
+     */
+    revertToDefault() {
+        this.currentSpeed = this.defaultSpeed;
+        console.log(`[Auto Revert] המהירות חזרה אוטומטית למצב בסיס: ${this.currentSpeed}x`);
+    }
+
+    /**
+     * פונקציית חיוב אוטומטית
+     */
+    chargeUser() {
+        this.totalSpent += this.costPerAction;
+        // כאן ניתן לחבר קריאת API למערכת תשלומים (כמו Stripe או PayPal)
+    }
+
+    /**
+     * הצגת סטטוס מערכת נוכחי
+     */
+    getStatus() {
+        return {
+            speed: this.currentSpeed,
+            totalSpent: `₪${this.totalSpent.toFixed(2)}`,
+            activeTimer: this.timer !== null
+        };
+    }
+}
+
+// === דוגמת הרצה ===
+const manager = new AutomationManager({
+    boostSpeed: 3.0,
+    revertTimeout: 4000, // חזרה אוטומטית אחרי 4 שניות
+    costPerAction: 1.20  // עלות של 1.20 להפעלה
+});
+
+// הפעלת האוטומציה
+manager.triggerBoost();
